@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cursed Text Lab - Clean Translator</title>
+<style>
+body{background:#05050a;color:#eaeaea;font-family:monospace;margin:0;padding:20px;}
+.box{max-width:1000px;margin:auto;background:#101018;padding:20px;border-radius:12px;box-shadow:0 0 60px black;}
+.tabbar{display:flex;gap:10px;margin-bottom:15px;}
+.tabbar button{flex:1;padding:10px;background:#222;color:white;border:none;border-radius:6px;cursor:pointer;}
+.active{background:#444;}
+textarea,select,input{width:100%;margin:6px 0;padding:8px;background:#1c1c25;color:white;border:none;border-radius:6px;}
+h2{text-align:center;}
+.area{width:100%;max-height:420px;min-height:140px;background:#1c1c25;padding:14px;margin:10px 0;border-radius:8px;overflow:auto;white-space:pre-wrap;}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>Cursed Text Lab - Fixed Translator</h2>
+<div class="tabbar">
+<button onclick="switchTab('gen')" class="active">Generator</button>
+<button onclick="switchTab('clean')">Translator</button>
+</div>
+
+<div id="generator">
+<textarea id="input" placeholder="Type your text here"></textarea>
+<select id="style">
+<option value="zalgoHeavy">Heavy Zalgo</option>
+<option value="zalgoMini">Mini Zalgo</option>
+<option value="void">Void Stack</option>
+<option value="abyss">Abyss Chaos</option>
+<option value="fracture">Cosmic Fracture</option>
+<option value="symbols">Symbol Chaos</option>
+<option value="blocks">Void Blocks</option>
+<option value="lines">Line Walls</option>
+<option value="runes">Cursed Runes</option>
+<option value="emoji">Emoji Corruption</option>
+<option value="scramble">Scramble</option>
+<option value="flip">Upside Down</option>
+<option value="mirror">Mirror Text</option>
+<option value="reverse">Reverse</option>
+<option value="binary">Binary</option>
+</select>
+<input type="range" min="1" max="80" value="25" id="level">
+<div id="output" class="area" contenteditable></div>
+</div>
+
+<div id="cleaner" style="display:none">
+<textarea id="dirty" placeholder="Paste cursed text here"></textarea>
+<textarea id="clean" readonly placeholder="Clean text appears here"></textarea>
+</div>
+</div>
+
+<script>
+/* ====== TAB SWITCH ====== */
+function switchTab(t){
+ document.getElementById("generator").style.display=t==="gen"?"block":"none";
+ document.getElementById("cleaner").style.display=t==="clean"?"block":"none";
+ document.querySelectorAll(".tabbar button").forEach(b=>b.classList.remove("active"));
+ if(t==="gen") document.querySelector(".tabbar button:nth-child(1)").classList.add("active");
+ else document.querySelector(".tabbar button:nth-child(2)").classList.add("active");
+}
+
+/* ====== CHAR SETS ====== */
+const up=["̍","̎","̄","̅","̿","̑","̆","̐","͒","͗","͑","̇","̈","̊"];
+const mid=["̕","̛","̀","́","͘","̡","̢","̧","̨","̴","̵","̶"];
+const down=["̖","̗","̘","̙","̜","̝","̞","̟","̠","̤","̥","̦","̩","̪"];
+const blocks="█▓▒░▌▐■□";
+const lines="────═══████▓▓▓▓▓";
+const symbols="§¶∆Ω≈≠µ¤¥#@%$&*<>[]{}";
+const runes="ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛉᛋᛏᛒᛖᛗᛚ";
+const emoji=["💀","🔥","⚡","🕳","👁","🧟","🩸","☠"];
+function r(a){return a[Math.floor(Math.random()*a.length)];}
+
+/* ====== GENERATOR ====== */
+function heavyZalgo(t,l){let rtxt="";for(let c of t){rtxt+=c;for(let i=0;i<l;i++) rtxt+=r(up)+r(mid)+r(down);}return rtxt;}
+function miniZalgo(t,l){return heavyZalgo(t,Math.max(1,l/4));}
+function voidStack(t,l){return heavyZalgo(t,l*2);}
+function spam(t,set,l){let rtxt="";for(let c of t){rtxt+=c;for(let i=0;i<l/3;i++) rtxt+=r(set);}return rtxt;}
+function fracture(t,l){let rtxt="";for(let c of t){if(Math.random()<0.4) rtxt+=Array(l).fill(0).map(()=>r(blocks+lines)).join("")+"\n";rtxt+=" ".repeat(Math.random()*l)+c+"\n";}return rtxt;}
+function lineWalls(t,l){let out="";for(let i=0;i<l;i++) out+=Array(l).fill(0).map(()=>r(lines)).join("")+"\n";return out;}
+function scramble(t){return t.split("").sort(()=>Math.random()-0.5).join("");}
+function reverse(t){return t.split("").reverse().join("");}
+function mirror(t){return t.split("").map(c=>"̷"+c).join("");}
+function flip(t){const map={"a":"ɐ","b":"q","c":"ɔ","d":"p","e":"ǝ","f":"ɟ","g":"ƃ","h":"ɥ","i":"ᴉ","j":"ɾ","k":"ʞ","l":"l","m":"ɯ","n":"u","o":"o","p":"d","q":"b","r":"ɹ","s":"s","t":"ʇ","u":"n","v":"ʌ","w":"ʍ","x":"x","y":"ʎ","z":"z"};return t.split("").map(c=>map[c.toLowerCase()]||c).reverse().join("");}
+function binary(t){return t.split("").map(c=>c.charCodeAt(0).toString(2)).join(" ");}
+
+/* ====== UPDATE GENERATOR ====== */
+const inputBox=document.getElementById("input");
+const styleBox=document.getElementById("style");
+const levelBox=document.getElementById("level");
+const outputBox=document.getElementById("output");
+function updateGenerator(){
+ let t=inputBox.value,l=parseInt(levelBox.value),res="";
+ switch(styleBox.value){
+  case "zalgoHeavy": res=heavyZalgo(t,l); break;
+  case "zalgoMini": res=miniZalgo(t,l); break;
+  case "void": res=voidStack(t,l); break;
+  case "abyss": res=spam(t,blocks+symbols,l); break;
+  case "fracture": res=fracture(t,l); break;
+  case "symbols": res=spam(t,symbols,l); break;
+  case "blocks": res=spam(t,blocks,l); break;
+  case "lines": res=lineWalls(t,l); break;
+  case "runes": res=spam(t,runes,l); break;
+  case "emoji": res=spam(t,emoji,l); break;
+  case "scramble": res=scramble(t); break;
+  case "flip": res=flip(t); break;
+  case "mirror": res=mirror(t); break;
+  case "reverse": res=reverse(t); break;
+  case "binary": res=binary(t); break;
+ }
+ outputBox.textContent=res;
+}
+inputBox.addEventListener("input",updateGenerator);
+styleBox.addEventListener("change",updateGenerator);
+levelBox.addEventListener("input",updateGenerator);
+updateGenerator();
+
+/* ====== TRANSLATOR - STRIP EXTRA JUNK ONLY ====== */
+const dirty=document.getElementById("dirty");
+const clean=document.getElementById("clean");
+
+function cleanCursed(txt){
+  // Keep original letters and numbers only, strip extra Zalgo, blocks, emojis, symbols
+  return txt
+    .normalize('NFD')             // separate base letters and marks
+    .replace(/[\u0300-\u036f]/g,"") // remove all diacritics/Zalgo marks
+    .replace(/[█▓▒░▌▐■□§¶∆Ω≈≠µ¤¥#@%$&*<>[\]{}ᚠ-ᛚ💀🔥⚡🕳👁🧟🩸☠]/g,"") // remove extra junk
+    .replace(/\s+/g," ") // normalize spaces
+    .trim();
+}
+
+dirty.addEventListener("input",()=>{ clean.value=cleanCursed(dirty.value); });
+</script>
+</body>
+</html>
